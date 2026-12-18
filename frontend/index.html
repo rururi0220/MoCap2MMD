@@ -18,13 +18,12 @@
   <!-- Header -->
   <header class="app-header">
     <div class="brand">
-      <div class="brand-logo">M2M</div>
       <h1 class="brand-title">MoCap2MMD</h1>
       <span class="brand-badge">v3.1 MIT</span>
     </div>
     <div class="header-status">
+      <span class="status-square"></span>
       <span id="system-status-text">システム準備完了</span>
-      <div class="status-dot"></div>
     </div>
   </header>
 
@@ -36,24 +35,23 @@
       <div class="panel-card">
         <div class="card-title">
           <span>ソースモーション</span>
-          <span id="motion-badge" style="font-size: 10px; color: var(--text-muted);">未読込</span>
+          <span class="status-badge" id="motion-badge">未読込</span>
         </div>
         <div class="dropzone" id="source-dropzone">
-          <div class="dropzone-icon">🏃</div>
           <div class="dropzone-text">FBX / BVH ファイルを選択</div>
-          <div class="dropzone-hint">クリックまたはドラッグ＆ドロップ</div>
+          <div class="dropzone-hint">クリックしてファイルを参照</div>
         </div>
         <div class="file-info-badge" id="source-info" style="display: none;">
           <div class="file-info-row">
-            <span>ファイル:</span>
+            <span>ファイル</span>
             <span class="file-info-val" id="info-src-name">-</span>
           </div>
           <div class="file-info-row">
-            <span>フレーム / FPS:</span>
+            <span>フレーム / FPS</span>
             <span class="file-info-val" id="info-src-frames">-</span>
           </div>
           <div class="file-info-row">
-            <span>推定プリセット:</span>
+            <span>推定プリセット</span>
             <span class="file-info-val" id="info-src-preset">-</span>
           </div>
         </div>
@@ -63,24 +61,23 @@
       <div class="panel-card">
         <div class="card-title">
           <span>ターゲットモデル (PMX)</span>
-          <span id="pmx-badge" style="font-size: 10px; color: var(--text-muted);">未読込</span>
+          <span class="status-badge" id="pmx-badge">未読込</span>
         </div>
         <div class="dropzone" id="pmx-dropzone">
-          <div class="dropzone-icon">💃</div>
           <div class="dropzone-text">PMX モデルを選択</div>
-          <div class="dropzone-hint">クリックまたはドラッグ＆ドロップ</div>
+          <div class="dropzone-hint">クリックしてファイルを参照</div>
         </div>
         <div class="file-info-badge" id="pmx-info" style="display: none;">
           <div class="file-info-row">
-            <span>モデル名:</span>
+            <span>モデル名</span>
             <span class="file-info-val" id="info-pmx-name">-</span>
           </div>
           <div class="file-info-row">
-            <span>ボーン数:</span>
+            <span>ボーン数</span>
             <span class="file-info-val" id="info-pmx-bones">-</span>
           </div>
           <div class="file-info-row">
-            <span>足IK対応:</span>
+            <span>足IK対応</span>
             <span class="file-info-val" id="info-pmx-ik">-</span>
           </div>
         </div>
@@ -88,19 +85,21 @@
 
       <!-- Execution Panel -->
       <div class="panel-card">
-        <button class="btn btn-primary" id="btn-retarget" disabled>
-          <span>⚡ 変換実行 & プレビュー</span>
+        <button class="btn btn-primary" id="btn-retarget" type="button" disabled>
+          <span>変換実行 &amp; プレビュー</span>
         </button>
-        <button class="btn btn-secondary" id="btn-export-vmd" disabled>
-          <span>💾 VMD保存 (.vmd)</span>
+        <button class="btn btn-secondary" id="btn-export-vmd" type="button" disabled>
+          <span>VMD保存 (.vmd)</span>
         </button>
       </div>
 
       <!-- Console Log -->
-      <div class="panel-card" style="flex: 1;">
-        <div class="card-title">処理ログ</div>
+      <div class="panel-card panel-card-fill">
+        <div class="card-title">
+          <span>処理ログ</span>
+        </div>
         <div class="log-console" id="log-console">
-          <div class="log-entry info">> MoCap2MMD 起動完了</div>
+          <div class="log-entry info">&gt; MoCap2MMD 起動完了</div>
         </div>
       </div>
     </aside>
@@ -108,8 +107,8 @@
     <!-- Center: 3D Viewport -->
     <main class="viewport-container">
       <div class="viewport-overlay">
-        <button class="icon-btn" id="btn-camera-reset" title="カメラリセット">🎯</button>
-        <button class="icon-btn" id="btn-toggle-grid" title="グリッド切替">▦</button>
+        <button class="overlay-btn" id="btn-camera-reset" type="button" title="カメラ位置をリセット">視点リセット</button>
+        <button class="overlay-btn" id="btn-toggle-grid" type="button" title="グリッド表示を切替">グリッド切替</button>
       </div>
 
       <div id="three-canvas-container"></div>
@@ -117,8 +116,20 @@
       <!-- Playback Bar -->
       <div class="playback-bar">
         <div class="play-controls">
-          <button class="icon-btn" id="btn-play-pause">▶</button>
-          <button class="icon-btn" id="btn-stop">⏹</button>
+          <button class="icon-btn" id="btn-play-pause" type="button" title="再生 / 一時停止" aria-label="再生">
+            <svg id="icon-play" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+              <polygon points="2,1 11,6 2,11" fill="currentColor"></polygon>
+            </svg>
+            <svg id="icon-pause" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="display: none;">
+              <rect x="2" y="1" width="3" height="10" fill="currentColor"></rect>
+              <rect x="7" y="1" width="3" height="10" fill="currentColor"></rect>
+            </svg>
+          </button>
+          <button class="icon-btn" id="btn-stop" type="button" title="停止" aria-label="停止">
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+              <rect x="2" y="2" width="8" height="8" fill="currentColor"></rect>
+            </svg>
+          </button>
         </div>
 
         <div class="timeline-slider-container">
@@ -129,13 +140,13 @@
           </div>
         </div>
 
-        <div class="form-control-row" style="gap: 6px;">
-          <label class="toggle-row" style="margin: 0;">
-            <span style="font-size: 11px; color: var(--text-secondary); margin-right: 6px;">ループ</span>
-            <label class="switch">
+        <div class="loop-control">
+          <label class="toggle-row toggle-row-compact">
+            <span class="loop-label">ループ</span>
+            <span class="switch">
               <input type="checkbox" id="chk-loop" checked>
               <span class="slider"></span>
-            </label>
+            </span>
           </label>
         </div>
       </div>
@@ -145,68 +156,74 @@
     <aside class="sidebar right-sidebar">
       <!-- Settings Panel -->
       <div class="panel-card">
-        <div class="card-title">リターゲティング調整</div>
+        <div class="card-title">
+          <span>リターゲティング調整</span>
+        </div>
 
         <div class="form-group">
           <div class="form-label">
             <span>移動スケール倍率</span>
-            <span id="val-scale">1.00x</span>
+            <span class="form-val" id="val-scale">1.00x</span>
           </div>
           <input type="range" id="slider-scale" min="0.1" max="3.0" step="0.05" value="1.0">
         </div>
 
-        <div class="form-group" style="margin-top: 6px; margin-bottom: 6px;">
+        <div class="form-group">
           <div class="form-label">
             <span>全ての親 向き調整 (Y回転)</span>
-            <span id="val-root-rot">0°</span>
+            <span class="form-val" id="val-root-rot">0°</span>
           </div>
           <input type="range" id="slider-root-rot" min="-180" max="180" step="5" value="0">
           <div class="preset-chip-row">
-            <button type="button" class="btn-chip active" data-angle="0">0° (正面)</button>
+            <button type="button" class="btn-chip active" data-angle="0">0°</button>
             <button type="button" class="btn-chip" data-angle="90">+90°</button>
-            <button type="button" class="btn-chip" data-angle="180">180° (反転)</button>
+            <button type="button" class="btn-chip" data-angle="180">180°</button>
             <button type="button" class="btn-chip" data-angle="-90">-90°</button>
           </div>
         </div>
 
-        <label class="toggle-row">
-          <span class="toggle-label">足IK / つま先IK 自動生成</span>
-          <label class="switch">
-            <input type="checkbox" id="chk-ik" checked>
-            <span class="slider"></span>
+        <div class="toggle-list">
+          <label class="toggle-row">
+            <span class="toggle-label">足IK / つま先IK 自動生成</span>
+            <span class="switch">
+              <input type="checkbox" id="chk-ik" checked>
+              <span class="slider"></span>
+            </span>
           </label>
-        </label>
 
-        <label class="toggle-row">
-          <span class="toggle-label">腕 / 手 捩りボーン分離</span>
-          <label class="switch">
-            <input type="checkbox" id="chk-twist" checked>
-            <span class="slider"></span>
+          <label class="toggle-row">
+            <span class="toggle-label">腕 / 手 捩りボーン分離</span>
+            <span class="switch">
+              <input type="checkbox" id="chk-twist" checked>
+              <span class="slider"></span>
+            </span>
           </label>
-        </label>
 
-        <label class="toggle-row">
-          <span class="toggle-label">指ボーン FK 転送</span>
-          <label class="switch">
-            <input type="checkbox" id="chk-fingers" checked>
-            <span class="slider"></span>
+          <label class="toggle-row">
+            <span class="toggle-label">指ボーン FK 転送</span>
+            <span class="switch">
+              <input type="checkbox" id="chk-fingers" checked>
+              <span class="slider"></span>
+            </span>
           </label>
-        </label>
 
-        <label class="toggle-row">
-          <span class="toggle-label">Aポーズ ↔ Tポーズ 自動補正</span>
-          <label class="switch">
-            <input type="checkbox" id="chk-a-pose" checked>
-            <span class="slider"></span>
+          <label class="toggle-row">
+            <span class="toggle-label">Aポーズ / Tポーズ 自動補正</span>
+            <span class="switch">
+              <input type="checkbox" id="chk-a-pose" checked>
+              <span class="slider"></span>
+            </span>
           </label>
-        </label>
+        </div>
       </div>
 
       <!-- Mapping Table Panel -->
-      <div class="panel-card" style="flex: 1;">
-        <div class="card-title">自動同定ボーン対応表</div>
+      <div class="panel-card panel-card-fill">
+        <div class="card-title">
+          <span>自動同定ボーン対応表</span>
+        </div>
         <div class="mapping-table" id="mapping-table-list">
-          <div style="padding: 12px; color: var(--text-muted); font-size: 11px; text-align: center;">
+          <div class="mapping-empty">
             モーションファイルを読み込むと対応表が表示されます
           </div>
         </div>

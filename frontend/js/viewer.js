@@ -31,7 +31,7 @@ class MMDViewer {
 
     // 1. Scene
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x0e1118);
+    this.scene.background = new THREE.Color(0x3f3f3f);
 
     // 2. Camera
     this.camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 2000);
@@ -65,12 +65,16 @@ class MMDViewer {
     fillLight.position.set(-15, 20, -15);
     this.scene.add(fillLight);
 
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x333333, 0.15);
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x3f3f3f, 0.15);
     hemiLight.position.set(0, 50, 0);
     this.scene.add(hemiLight);
 
     // 6. Grid
-    this.grid = new THREE.GridHelper(50, 50, 0x00d2ff, 0x222838);
+    this.grid = new THREE.GridHelper(50, 50, 0xffffff, 0xffffff);
+    if (this.grid.material) {
+      this.grid.material.transparent = true;
+      this.grid.material.opacity = 0.22;
+    }
     this.grid.position.y = 0;
     this.scene.add(this.grid);
 
