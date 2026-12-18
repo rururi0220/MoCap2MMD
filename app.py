@@ -6,6 +6,7 @@ import sys
 import webview
 
 from backend.api import MoCapAPI
+from backend.version import APP_VERSION
 
 
 def main():
@@ -24,7 +25,7 @@ def main():
 
     # Create PyWebView desktop window
     window = webview.create_window(
-        title="MoCap2MMD - FBX / BVH to VMD Motion Retargeting Tool (MIT License)",
+        title=f"MoCap2MMD v{APP_VERSION} - FBX / BVH to VMD Motion Retargeting Tool (MIT License)",
         url=frontend_path,
         js_api=api,
         width=1280,

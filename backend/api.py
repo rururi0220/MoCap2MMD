@@ -13,6 +13,7 @@ from backend.parser.pmx_parser import load_pmx
 from backend.retarget.retargeter import Retargeter, RetargetConfig
 from backend.retarget.bone_mapping import map_source, map_target
 from backend.exporter.vmd_exporter import write_vmd, VMDMotion
+from backend.version import APP_VERSION
 
 
 class MoCapAPI:
@@ -24,6 +25,10 @@ class MoCapAPI:
 
     def set_window(self, window: webview.Window):
         self._window = window
+
+    def get_app_info(self) -> dict:
+        """Return application version and license metadata."""
+        return {"version": APP_VERSION, "license": "MIT"}
 
     def select_source_file(self) -> dict | None:
         """Open file dialog for source motion (.fbx, .bvh)."""
