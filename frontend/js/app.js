@@ -21,6 +21,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const btnExportVmd = document.getElementById("btn-export-vmd");
 
   const btnPlayPause = document.getElementById("btn-play-pause");
+  const iconPlay = document.getElementById("icon-play");
+  const iconPause = document.getElementById("icon-pause");
   const btnStop = document.getElementById("btn-stop");
   const timelineSlider = document.getElementById("timeline-slider");
   const timeCurrent = document.getElementById("time-current");
@@ -53,6 +55,14 @@ document.addEventListener("DOMContentLoaded", () => {
   // Check readiness
   function updateReadyState() {
     btnRetarget.disabled = !(sourceLoaded && pmxLoaded) || isConverting;
+  }
+
+  function setPlayButtonState(playing) {
+    if (iconPlay && iconPause) {
+      iconPlay.style.display = playing ? "none" : "block";
+      iconPause.style.display = playing ? "block" : "none";
+    }
+    btnPlayPause.setAttribute("aria-label", playing ? "一時停止" : "再生");
   }
 
   // Slider scale display
@@ -107,7 +117,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     sourceLoaded = true;
     motionBadge.textContent = res.format;
-    motionBadge.style.color = "var(--accent-cyan)";
+    motionBadge.classList.add("is-loaded");
     document.getElementById("info-src-name").textContent = res.filename;
     document.getElementById("info-src-frames").textContent = `${res.num_frames}F (${res.fps}fps)`;
     document.getElementById("info-src-preset").textContent = res.preset;
@@ -131,7 +141,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     pmxLoaded = true;
     pmxBadge.textContent = "PMX";
-    pmxBadge.style.color = "var(--accent-green)";
+    pmxBadge.classList.add("is-loaded");
     document.getElementById("info-pmx-name").textContent = res.model_name || res.filename;
     document.getElementById("info-pmx-bones").textContent = `${res.num_bones} ボーン`;
     document.getElementById("info-pmx-ik").textContent = res.has_foot_ik ? "あり" : "なし";
@@ -154,7 +164,7 @@ document.addEventListener("DOMContentLoaded", () => {
     mappingTableList.innerHTML = "";
     const entries = Object.entries(mapping);
     if (entries.length === 0) {
-      mappingTableList.innerHTML = '<div style="padding: 12px; color: var(--text-muted); font-size: 11px; text-align: center;">対応ボーンなし</div>';
+      mappingTableList.innerHTML = '<div class="mapping-empty">対応ボーンなし</div>';
       return;
     }
     entries.forEach(([sem, name]) => {
@@ -196,10 +206,10 @@ document.addEventListener("DOMContentLoaded", () => {
       log("モーションプレビュー読み込み中...");
 
       await viewer.loadVMDFromBase64(res.vmd_base64);
-      btnPlayPause.textContent = "⏸";
+      setPlayButtonState(true);
       timelineSlider.disabled = false;
       btnExportVmd.disabled = false;
-      log("プレビュー再生開始！", "info");
+      log("プレビュー再生開始", "info");
     } catch (err) {
       log(`実行エラー: ${err.message}`, "error");
     } finally {
@@ -228,16 +238,16 @@ document.addEventListener("DOMContentLoaded", () => {
   btnPlayPause.addEventListener("click", () => {
     if (viewer.isPlaying) {
       viewer.pause();
-      btnPlayPause.textContent = "▶";
+      setPlayButtonState(false);
     } else {
       viewer.play();
-      btnPlayPause.textContent = "⏸";
+      setPlayButtonState(true);
     }
   });
 
   btnStop.addEventListener("click", () => {
     viewer.stop();
-    btnPlayPause.textContent = "▶";
+    setPlayButtonState(false);
   });
 
   timelineSlider.addEventListener("input", (e) => {

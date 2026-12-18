@@ -30,7 +30,7 @@ def main():
         width=1280,
         height=800,
         min_size=(960, 600),
-        background_color="#0f1117",
+        background_color="#3f3f3f",
     )
     api.set_window(window)
 
