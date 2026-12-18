@@ -10,10 +10,12 @@ from backend.parser.fbx_parser import parse_fbx
 from backend.parser.pmx_parser import load_pmx
 from backend.retarget.retargeter import Retargeter, RetargetConfig
 from backend.exporter.vmd_exporter import write_vmd
+from backend.version import APP_VERSION
 
 
 def main():
     parser = argparse.ArgumentParser(description="MoCap2MMD: Convert FBX/BVH motion to MMD VMD")
+    parser.add_argument("-V", "--version", action="version", version=f"MoCap2MMD v{APP_VERSION}")
     parser.add_argument("-s", "--source", required=True, help="Path to source motion (.fbx or .bvh)")
     parser.add_argument("-t", "--target", required=True, help="Path to target PMX model (.pmx)")
     parser.add_argument("-o", "--output", required=True, help="Path to output VMD file (.vmd)")

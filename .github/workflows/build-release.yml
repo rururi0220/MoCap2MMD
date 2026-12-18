@@ -16,17 +16,44 @@ on:
         type: boolean
         default: true
       tag_name:
-        description: 'Release Tag Name (e.g. v1.0.0)'
+        description: 'Release Tag Name (e.g. v1.1.0, leave empty to auto-resolve)'
         required: false
         type: string
-        default: 'v1.0.0'
+        default: ''
 
 permissions:
   contents: write
 
 jobs:
+  prepare-version:
+    name: Resolve Version & Release Target
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.resolve.outputs.version }}
+      tag: ${{ steps.resolve.outputs.tag }}
+      should_release: ${{ steps.resolve.outputs.should_release }}
+    steps:
+      - name: Checkout code with tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch all tags
+        run: git fetch --tags --force
+
+      - name: Resolve version and release flag
+        id: resolve
+        env:
+          GH_EVENT_NAME: ${{ github.event_name }}
+          GH_REF: ${{ github.ref }}
+          GH_REF_NAME: ${{ github.ref_name }}
+          INPUT_PUBLISH_RELEASE: ${{ inputs.publish_release }}
+          INPUT_TAG_NAME: ${{ inputs.tag_name }}
+        run: python3 scripts/resolve_release_version.py
+
   build-windows:
     name: Build Windows EXE
+    needs: prepare-version
     runs-on: windows-latest
     steps:
       - name: Checkout code
@@ -37,6 +64,9 @@ jobs:
         with:
           python-version: '3.12'
           cache: 'pip'
+
+      - name: Sync application version
+        run: python scripts/sync_version.py "${{ needs.prepare-version.outputs.version }}"
 
       - name: Install dependencies
         run: |
@@ -55,6 +85,7 @@ jobs:
 
   build-macos:
     name: Build macOS DMG & App
+    needs: prepare-version
     runs-on: macos-latest
     steps:
       - name: Checkout code
@@ -65,6 +96,9 @@ jobs:
         with:
           python-version: '3.12'
           cache: 'pip'
+
+      - name: Sync application version
+        run: python3 scripts/sync_version.py "${{ needs.prepare-version.outputs.version }}"
 
       - name: Install dependencies
         run: |
@@ -86,6 +120,7 @@ jobs:
 
   build-linux:
     name: Build Linux AppImage
+    needs: prepare-version
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -114,6 +149,9 @@ jobs:
           python-version: '3.12'
           cache: 'pip'
 
+      - name: Sync application version
+        run: python3 scripts/sync_version.py "${{ needs.prepare-version.outputs.version }}"
+
       - name: Install dependencies
         run: |
           python3 -m pip install --upgrade pip setuptools wheel
@@ -132,8 +170,8 @@ jobs:
 
   release:
     name: Create GitHub Release
-    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release)
-    needs: [build-windows, build-macos, build-linux]
+    if: needs.prepare-version.outputs.should_release == 'true'
+    needs: [prepare-version, build-windows, build-macos, build-linux]
     runs-on: ubuntu-latest
     steps:
       - name: Download all artifacts
@@ -141,22 +179,15 @@ jobs:
         with:
           path: artifacts
 
-      - name: Determine Tag Name
-        id: vars
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "tag=${{ inputs.tag_name }}" >> $GITHUB_OUTPUT
-          else
-            echo "tag=${{ github.ref_name }}" >> $GITHUB_OUTPUT
-          fi
-
       - name: Publish Release with Assets
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.vars.outputs.tag }}
-          name: MoCap2MMD ${{ steps.vars.outputs.tag }}
+          tag_name: ${{ needs.prepare-version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: MoCap2MMD ${{ needs.prepare-version.outputs.tag }}
+          generate_release_notes: true
           body: |
-            ## MoCap2MMD Multi-Platform Release
+            ## MoCap2MMD ${{ needs.prepare-version.outputs.tag }} Multi-Platform Release
 
             ### Downloads:
             - **Windows**: `MoCap2MMD.exe` (Standalone 64-bit Executable)

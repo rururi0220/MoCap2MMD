@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let isConverting = false;
 
   // DOM Elements
+  const versionBadge = document.getElementById("app-version-badge");
   const logConsole = document.getElementById("log-console");
   const sourceDropzone = document.getElementById("source-dropzone");
   const pmxDropzone = document.getElementById("pmx-dropzone");
@@ -63,6 +64,22 @@ document.addEventListener("DOMContentLoaded", () => {
       iconPause.style.display = playing ? "block" : "none";
     }
     btnPlayPause.setAttribute("aria-label", playing ? "一時停止" : "再生");
+  }
+
+  async function syncAppVersion() {
+    if (!window.pywebview || !window.pywebview.api || !versionBadge) return;
+    try {
+      const info = await window.pywebview.api.get_app_info();
+      if (info && info.version) {
+        versionBadge.textContent = `v${info.version} ${info.license || "MIT"}`;
+      }
+    } catch (_) {}
+  }
+
+  if (window.pywebview && window.pywebview.api) {
+    syncAppVersion();
+  } else {
+    window.addEventListener("pywebviewready", syncAppVersion);
   }
 
   // Slider scale display
