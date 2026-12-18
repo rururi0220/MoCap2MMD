@@ -1,6 +1,12 @@
 # -*- mode: python ; coding: utf-8 -*-
+import os
+import re
 import sys
 from PyInstaller.utils.hooks import collect_submodules, collect_data_files
+
+with open(os.path.join(SPECPATH, 'backend', 'version.py'), 'r', encoding='utf-8') as _vf:
+    _vm = re.search(r'APP_VERSION\s*=\s*["\']([^"\']+)["\']', _vf.read())
+APP_VERSION = _vm.group(1) if _vm else '1.1.0'
 
 is_win = sys.platform.startswith('win')
 is_mac = sys.platform == 'darwin'
@@ -91,8 +97,8 @@ if is_mac:
         icon=None,
         bundle_identifier='com.rururi.mocap2mmd',
         info_plist={
-            'CFBundleShortVersionString': '1.0.0',
-            'CFBundleVersion': '1.0.0',
+            'CFBundleShortVersionString': APP_VERSION,
+            'CFBundleVersion': APP_VERSION,
             'NSHighResolutionCapable': 'True',
             'NSRequiresAquaSystemAppearance': 'False',
         },
